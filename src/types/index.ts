@@ -3,6 +3,7 @@ export type Category = {
   name: string;
   icon: string;
   color: string;
+  image?: number;
 };
 
 export type Service = {
@@ -14,7 +15,7 @@ export type Service = {
   rating: number;
   reviews: number;
   price: number;
-  image: string;
+  image: number;
   featured?: boolean;
 };
 
@@ -23,7 +24,7 @@ export type Trainer = {
   name: string;
   specialty: string;
   rating: number;
-  image: string;
+  image: number;
 };
 
 export type CartItem = {

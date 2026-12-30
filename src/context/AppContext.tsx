@@ -7,6 +7,7 @@ type AppContextValue = {
   toggleFavorite: (id: string) => void;
   addToCart: (service: Service) => void;
   removeFromCart: (id: string) => void;
+  clearCart: () => void;
   cartCount: number;
 };
 
@@ -35,6 +36,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       }),
     removeFromCart: (id) =>
       setCart((current) => current.filter((item) => item.service.id !== id)),
+    clearCart: () => setCart([]),
     cartCount: cart.reduce((total, item) => total + item.quantity, 0),
   }), [favorites, cart]);
 

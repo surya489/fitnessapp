@@ -39,10 +39,10 @@ export function CategoryShortcuts({
             style={styles.categoryItem}
           >
             <View style={[styles.categoryIcon, active && styles.categoryIconActive]}>
-              <MaterialCommunityIcons
-                name={category.icon}
-                size={27}
-                color={active ? palette.accent : palette.text}
+              <Image
+                source={category.image}
+                contentFit="contain"
+                style={styles.categoryImage}
               />
             </View>
             <Text numberOfLines={1} style={[styles.categoryLabel, active && styles.categoryLabelActive]}>
@@ -63,15 +63,17 @@ export function QuickActionCard({
 }: {
   title: string;
   subtitle: string;
-  icon: 'map-marker-radius-outline' | 'account-tie-outline';
+  icon?: 'map-marker-radius-outline' | 'account-tie-outline';
   onPress: () => void;
 }) {
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={styles.quickCard}>
       <View style={styles.quickTopRow}>
-        <View style={styles.quickIcon}>
-          <MaterialCommunityIcons name={icon} size={22} color={palette.accent} />
-        </View>
+        {icon && (
+          <View style={styles.quickIcon}>
+            <MaterialCommunityIcons name={icon} size={22} color={palette.accent} />
+          </View>
+        )}
         <View style={styles.arrowCircle}>
           <Ionicons name="arrow-forward" size={15} color={palette.white} />
         </View>
@@ -109,7 +111,7 @@ export function BannerCarousel({
       >
         {banners.map((banner) => (
           <View key={banner.id} style={[styles.banner, { width }]}>
-            <Image source={{ uri: banner.image }} contentFit="cover" style={StyleSheet.absoluteFill} />
+            <Image source={banner.image} contentFit="cover" style={StyleSheet.absoluteFill} />
             <View style={styles.bannerShade} />
             <View style={styles.bannerCopy}>
               <Text style={styles.bannerEyebrow}>MOVE YOUR WAY</Text>
@@ -150,7 +152,7 @@ export function TopServiceCard({
       style={[styles.topServiceCard, { width }]}
     >
       <Text numberOfLines={2} style={styles.topServiceTitle}>{service.title}</Text>
-      <Image source={{ uri: service.image }} contentFit="cover" style={styles.topServiceImage} />
+      <Image source={service.image} contentFit="cover" style={styles.topServiceImage} />
     </Pressable>
   );
 }
@@ -166,7 +168,7 @@ export function FitnessPromoCard({
 }) {
   return (
     <View style={[styles.promoCard, { width }]}>
-      <Image source={{ uri: item.image }} contentFit="cover" style={StyleSheet.absoluteFill} />
+      <Image source={item.image} contentFit="cover" style={StyleSheet.absoluteFill} />
       <View style={styles.promoShade} />
       <View style={styles.promoCopy}>
         <Text numberOfLines={2} style={styles.promoTitle}>{item.title}</Text>
@@ -223,7 +225,7 @@ export function MarketplaceListingCard({
   return (
     <View style={styles.listingCard}>
       <View style={styles.listingImageWrap}>
-        <Image source={{ uri: listing.image }} contentFit="cover" style={styles.listingImage} />
+        <Image source={listing.image} contentFit="cover" style={styles.listingImage} />
         <RatingBadge rating={listing.rating} />
         <FavoriteButton selected={favorite} onPress={onFavorite} />
         {badge ? (
@@ -243,6 +245,41 @@ export function MarketplaceListingCard({
         <Text style={styles.priceText}>
           From <Text style={styles.priceValue}>₹{listing.price}</Text>
           <Text style={styles.priceUnit}> / {listing.priceUnit}</Text>
+        </Text>
+      </View>
+    </View>
+  );
+}
+
+export function TrainerMarketplaceCard({
+  listing,
+  favorite,
+  onFavorite,
+}: {
+  listing: MarketplaceListing;
+  favorite: boolean;
+  onFavorite: () => void;
+}) {
+  return (
+    <View style={styles.trainerCard}>
+      <View style={styles.trainerImageWrap}>
+        <Image source={listing.image} contentFit="cover" style={styles.trainerImage} />
+        <RatingBadge rating={listing.rating} />
+        <FavoriteButton selected={favorite} onPress={onFavorite} />
+      </View>
+      <View style={styles.trainerCopy}>
+        <View style={styles.onlineBadge}>
+          <View style={styles.onlineDot} />
+          <Text style={styles.onlineText}>Online</Text>
+        </View>
+        <Text numberOfLines={1} style={styles.trainerName}>{listing.name}</Text>
+        <Text numberOfLines={1} style={styles.trainerDescription}>{listing.description}</Text>
+        <View style={styles.locationRow}>
+          <Ionicons name="location-outline" size={13} color={palette.muted} />
+          <Text numberOfLines={1} style={styles.locationText}>{listing.location}</Text>
+        </View>
+        <Text style={styles.priceText}>
+          Starts from <Text style={styles.priceValue}>₹{listing.price}</Text>
         </Text>
       </View>
     </View>
@@ -272,6 +309,10 @@ const styles = StyleSheet.create({
   categoryIconActive: {
     backgroundColor: palette.soft,
     borderColor: '#F4C7A9',
+  },
+  categoryImage: {
+    height: 42,
+    width: 42,
   },
   categoryLabel: {
     color: palette.muted,
@@ -496,6 +537,60 @@ const styles = StyleSheet.create({
     marginRight: 12,
     overflow: 'hidden',
     width: 232,
+  },
+  trainerCard: {
+    backgroundColor: palette.white,
+    borderColor: palette.border,
+    borderRadius: 18,
+    borderWidth: 1,
+    marginRight: 12,
+    overflow: 'hidden',
+    width: 232,
+  },
+  trainerImageWrap: {
+    height: 148,
+    position: 'relative',
+  },
+  trainerImage: {
+    height: '100%',
+    width: '100%',
+  },
+  trainerCopy: {
+    paddingHorizontal: 11,
+    paddingBottom: 12,
+    paddingTop: 10,
+  },
+  trainerName: {
+    color: palette.text,
+    fontSize: 13,
+    fontWeight: '800',
+  },
+  trainerDescription: {
+    color: palette.muted,
+    fontSize: 10,
+    marginTop: 4,
+  },
+  onlineBadge: {
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    backgroundColor: '#EFF3FF',
+    borderRadius: 10,
+    flexDirection: 'row',
+    gap: 4,
+    marginBottom: 8,
+    paddingHorizontal: 7,
+    paddingVertical: 4,
+  },
+  onlineDot: {
+    backgroundColor: '#5A74B8',
+    borderRadius: 3,
+    height: 6,
+    width: 6,
+  },
+  onlineText: {
+    color: '#5A74B8',
+    fontSize: 9,
+    fontWeight: '800',
   },
   listingImageWrap: {
     height: 136,

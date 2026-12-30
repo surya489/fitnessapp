@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import {
+  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -19,11 +20,13 @@ import {
   doorstepTrainers,
   exploreBanners,
   exploreCategories,
+  meetOurTrainers,
   nearbyStudios,
   onlineTrainers,
   topServices,
   worldwideFitness,
   yogaStudios,
+  zumbaStudios,
 } from '@/data/exploreData';
 import type { MarketplaceListing } from '@/data/exploreData';
 import {
@@ -33,6 +36,7 @@ import {
   MarketplaceListingCard,
   QuickActionCard,
   TopServiceCard,
+  TrainerMarketplaceCard,
 } from '@/components/explore/MarketplaceCards';
 
 const accent = '#F2692E';
@@ -101,6 +105,7 @@ export default function ExploreScreen() {
   const studiosOffset = useRef(0);
   const trainersOffset = useRef(0);
   const [query, setQuery] = useState('');
+  const [email, setEmail] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('fitness');
   const contentWidth = width - 40;
   const tileWidth = (contentWidth - 12) / 2;
@@ -141,7 +146,7 @@ export default function ExploreScreen() {
               <Ionicons name="location" size={19} color={accent} />
             </View>
             <View>
-              <Pressable accessibilityRole="button" style={styles.locationTitleRow}>
+              <Pressable accessibilityRole="button" onPress={() => Alert.alert('Location', 'Showing services around Coimbatore, Tamil Nadu.')} style={styles.locationTitleRow}>
                 <Text style={styles.locationTitle}>Coimbatore</Text>
                 <Ionicons name="chevron-down" size={14} color={textColor} />
               </Pressable>
@@ -179,7 +184,7 @@ export default function ExploreScreen() {
             style={styles.searchInput}
             value={query}
           />
-          <Pressable accessibilityRole="button" accessibilityLabel="Voice search" hitSlop={8}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Voice search" onPress={() => Alert.alert('Voice search', 'Voice search is ready.')} hitSlop={8}>
             <Ionicons name="mic-outline" size={19} color={mutedColor} />
           </Pressable>
         </View>
@@ -196,13 +201,13 @@ export default function ExploreScreen() {
           <QuickActionCard
             title="Venues Near Me"
             subtitle="Top-rated centres nearby"
-            icon="map-marker-radius-outline"
+            // icon="map-marker-radius-outline"
             onPress={scrollToListings}
           />
           <QuickActionCard
             title="Book a Trainer"
             subtitle="Certified trainers, experts"
-            icon="account-tie-outline"
+            // icon="account-tie-outline"
             onPress={scrollToTrainers}
           />
         </View>
@@ -299,6 +304,60 @@ export default function ExploreScreen() {
           onFavorite={toggleFavorite}
           query={query}
         />
+        <View style={styles.section}>
+          <SectionTitle title="Meet our Trainers" action="See all" />
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.rail}>
+            {meetOurTrainers.map((trainer) => (
+              <TrainerMarketplaceCard
+                key={trainer.id}
+                listing={trainer}
+                favorite={favorites.includes(trainer.id)}
+                onFavorite={() => toggleFavorite(trainer.id)}
+              />
+            ))}
+          </ScrollView>
+        </View>
+        <ListingRail
+          title="Zumba Centre Near You"
+          listings={zumbaStudios}
+          favorites={favorites}
+          onFavorite={toggleFavorite}
+          query={query}
+        />
+
+        <View style={styles.footer}>
+          <View style={styles.footerLinkRow}>
+            <Text style={styles.footerLink}>Services</Text>
+            <Text style={styles.footerLink}>Discover</Text>
+            <Text style={styles.footerLink}>Work With Meyra</Text>
+          </View>
+          <Text style={styles.footerTitle}>Get touch with us:</Text>
+          <View style={styles.subscribeRow}>
+            <TextInput
+              accessibilityLabel="Email address"
+              keyboardType="email-address"
+              onChangeText={setEmail}
+              placeholder="Your email here"
+              placeholderTextColor="#A09D98"
+              style={styles.emailInput}
+              value={email}
+            />
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                if (!email.trim()) {
+                  Alert.alert('Email required', 'Enter your email address to subscribe.');
+                  return;
+                }
+                Alert.alert('Subscribed', `Updates will be sent to ${email.trim()}.`);
+                setEmail('');
+              }}
+              style={styles.subscribeButton}
+            >
+              <Text style={styles.subscribeButtonText}>Subscribe</Text>
+            </Pressable>
+          </View>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -426,5 +485,54 @@ const styles = StyleSheet.create({
     fontSize: 13,
     paddingHorizontal: 20,
     paddingVertical: 10,
+  },
+  footer: {
+    borderTopColor: borderColor,
+    borderTopWidth: 1,
+    marginTop: 28,
+    paddingHorizontal: 20,
+    paddingTop: 20,
+  },
+  footerLinkRow: {
+    flexDirection: 'row',
+    gap: 24,
+  },
+  footerLink: {
+    color: accent,
+    fontSize: 11,
+  },
+  footerTitle: {
+    color: textColor,
+    fontSize: 16,
+    fontWeight: '800',
+    marginTop: 18,
+  },
+  subscribeRow: {
+    flexDirection: 'row',
+    marginTop: 12,
+  },
+  emailInput: {
+    borderBottomLeftRadius: 8,
+    borderColor: '#E5E5E5',
+    borderTopLeftRadius: 8,
+    borderWidth: 1,
+    color: textColor,
+    flex: 1,
+    fontSize: 12,
+    height: 44,
+    paddingHorizontal: 12,
+  },
+  subscribeButton: {
+    alignItems: 'center',
+    backgroundColor: accent,
+    borderBottomRightRadius: 8,
+    borderTopRightRadius: 8,
+    justifyContent: 'center',
+    paddingHorizontal: 15,
+  },
+  subscribeButtonText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '800',
   },
 });
